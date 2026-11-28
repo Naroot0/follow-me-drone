@@ -138,14 +138,24 @@ def capture(args):
                 apt_names.append(w)
     # A package such as cuDSS comes from a vendor repository that was added by installing a
     # "local repository" package with dpkg. apt cannot find it on a fresh card until that is repeated.
+    # JetPack ships repository packages of its own (CUDA, cuDNN, TensorRT); only one that carries a
+    # package the project installed with apt is ours. Its address is taken from the shell history if it is there.
     repo_lines = []
+    try:
+        history = pathlib.Path(HOME, ".bash_history").read_text(errors="replace")
+    except OSError:
+        history = ""
     listed = run(["dpkg-query", "-W", "-f=${Package} ${Version}\n"]).stdout.splitlines()
     for ln in listed:
-        if "local" in ln and "repo" in ln:
-            name, _, version = ln.partition(" ")
-            repo_lines.append(f"# NEEDS SOURCE: {name} {version}   a repository package installed with dpkg; "
-                              "replace this line with its download address")
-            needs.append((name, "a repository package installed with dpkg"))
+        name, _, version = ln.partition(" ")
+        if "local" in name and "repo" in name and any(n in name for n in apt_names):
+            found = re.findall(r"https?://\S*" + re.escape(name) + r"\S*\.deb", history)
+            if found:
+                repo_lines.append(found[-1])
+            else:
+                repo_lines.append(f"# NEEDS SOURCE: {name} {version}   a repository package installed with dpkg; "
+                                  "replace this line with its download address")
+                needs.append((name, "a repository package installed with dpkg"))
     watch = ["nvidia-jetpack", "tensorrt", "libnvinfer10", "cuda-toolkit-12-6", "libcudss0-cuda-12", "cudss"]
     out = ["# Jetson software record. Written by: python3 scripts/jetson_setup.py capture",
            f"# captured: {datetime.date.today().isoformat()}",

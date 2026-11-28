@@ -1,0 +1,71 @@
+# Jetson software record. Written by: python3 scripts/jetson_setup.py capture
+# captured: 2026-11-28
+# jetpack: # R36 (release), REVISION: 4.4, GCID: 41062509, BOARD: generic, EABI: aarch64, DATE: Mon Jun 16 16:07:13 UTC 2025
+# python: 3.10.12
+# power-mode: MAXN_SUPER
+# system: tensorrt 10.3.0.30-1+cuda12.5
+# system: libnvinfer10 10.3.0.30-1+cuda12.5
+# system: cuda-toolkit-12-6 12.6.11-1
+# system: libcudss0-cuda-12 0.7.1.4-1
+# system: cudss 0.7.1-1
+
+# vendor repository packages, downloaded and installed with dpkg before apt runs:
+[repo-deb]
+https://developer.download.nvidia.com/compute/cudss/0.7.1/local_installers/cudss-local-tegra-repo-ubuntu2204-0.7.1_0.7.1-1_arm64.deb
+
+[apt]
+cudss
+python3-pip
+v4l-utils
+
+# apt commands run since the card was flashed, for reference:
+#   apt install python3-pip -y
+#   apt-get -y install cudss
+#   apt install -y v4l-utils
+
+[pip]
+coloredlogs==15.0.1
+cuda-bindings==13.4.4
+cuda-pathfinder==1.8.3
+cuda-toolkit==13.0.3.0
+filelock==4.1.0
+flatbuffers==25.12.19
+fsspec==2026.9.0
+humanfriendly==10.0
+Jinja2==3.1.6
+lap==0.5.14
+ml_dtypes==0.7.0
+mpmath==1.3.0
+networkx==3.4.2
+numpy==2.2.6
+nvidia-cublas==13.1.1.3
+nvidia-cuda-cupti==13.0.85
+nvidia-cuda-nvrtc==13.0.88
+nvidia-cuda-runtime==13.0.96
+nvidia-cudnn-cu13==9.24.0.43
+nvidia-cufft==12.0.0.61
+nvidia-cufile==1.15.1.6
+nvidia-curand==10.4.0.35
+nvidia-cusolver==12.0.4.66
+nvidia-cusparse==12.6.3.3
+nvidia-cusparselt-cu13==0.8.1
+nvidia-ml-py==13.615.71
+nvidia-nccl-cu13==2.30.7
+nvidia-nvjitlink==13.5.37
+nvidia-nvshmem-cu13==3.4.5
+nvidia-nvtx==13.0.85
+onnx==1.23.2
+onnxruntime-gpu @ https://github.com/ultralytics/assets/releases/download/v0.0.0/onnxruntime_gpu-1.23.0-cp310-cp310-linux_aarch64.whl#sha256=4ebe6a8902dc7708434b2e1541b3fe629ebf434e16ab5537d1d6a622b42c622b
+onnxslim==0.1.99
+opencv-python==5.1.0.95
+polars-runtime-32==2.0.0
+polars==2.0.0
+protobuf==7.36.2
+psutil==7.2.2
+sympy==1.14.0
+torch @ https://github.com/ultralytics/assets/releases/download/v0.0.0/torch-2.10.0-cp310-cp310-linux_aarch64.whl#sha256=37d7e156cfb4a646c4d7347597727db1529d184108f703324dfff1842cec094e
+torchvision @ https://github.com/ultralytics/assets/releases/download/v0.0.0/torchvision-0.25.0-cp310-cp310-linux_aarch64.whl#sha256=1b6357c5532db61e9bfe7ad69f73ba73e8214010de021da703d360d2cc16c3d7
+triton==3.8.0
+typing_extensions==4.16.0
+ultralytics-thop==2.2.5
+ultralytics==8.4.215
