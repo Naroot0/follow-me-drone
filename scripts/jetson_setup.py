@@ -136,6 +136,16 @@ def capture(args):
                 needs.append((os.path.basename(w), "installed with apt from a local file"))
             elif w not in apt_names:
                 apt_names.append(w)
+    # A package such as cuDSS comes from a vendor repository that was added by installing a
+    # "local repository" package with dpkg. apt cannot find it on a fresh card until that is repeated.
+    repo_lines = []
+    listed = run(["dpkg-query", "-W", "-f=${Package} ${Version}\n"]).stdout.splitlines()
+    for ln in listed:
+        if "local" in ln and "repo" in ln:
+            name, _, version = ln.partition(" ")
+            repo_lines.append(f"# NEEDS SOURCE: {name} {version}   a repository package installed with dpkg; "
+                              "replace this line with its download address")
+            needs.append((name, "a repository package installed with dpkg"))
     watch = ["nvidia-jetpack", "tensorrt", "libnvinfer10", "cuda-toolkit-12-6", "libcudss0-cuda-12", "cudss"]
     out = ["# Jetson software record. Written by: python3 scripts/jetson_setup.py capture",
            f"# captured: {datetime.date.today().isoformat()}",
@@ -143,6 +153,8 @@ def capture(args):
            f"# python: {sys.version.split()[0]}",
            f"# power-mode: {power_mode() or 'unknown'}"]
     out += [f"# system: {n} {dpkg_version(n)}" for n in watch if dpkg_version(n)]
+    out += ["", "# vendor repository packages, downloaded and installed with dpkg before apt runs:",
+            "[repo-deb]"] + repo_lines
     out += ["", "[apt]"] + sorted(set(BASE_APT + apt_names))
     out += ["", "# apt commands run since the card was flashed, for reference:"] + [f"#   {c}" for c in apt_notes]
     out += ["", "[pip]"] + pip_lines + [""]
@@ -158,7 +170,7 @@ def capture(args):
             hist = pathlib.Path(HOME, ".bash_history").read_text(errors="replace").splitlines()
         except OSError:
             hist = []
-        pat = re.compile(r"\b(wget|curl|pip3?|dpkg|apt(-get)?)\b.*(install|http|\.whl|\.deb)|\.whl|\.deb")
+        pat = re.compile(r"\b(wget|curl|pip3?|dpkg|apt(-get)?)\b.*(install|http|\.whl|\.deb|-i)|\.whl|\.deb|keyring")
         shown = []
         for ln in hist:
             if pat.search(ln) and ln not in shown:
@@ -200,6 +212,12 @@ def install(args):
     if header.get("jetpack") and header["jetpack"] != here:
         print(f"WARNING: this card is '{here}', the record was made on '{header['jetpack']}'. "
               "Packages built for one JetPack release may not work on another.")
+    for url in sec.get("repo-deb", []):
+        deb = "/tmp/" + url.rsplit("/", 1)[-1]
+        sh(["wget", "-q", "-O", deb, url])
+        sh(["sudo", "dpkg", "-i", deb])
+    if sec.get("repo-deb"):                                     # the repository's signing key
+        sh("sudo sh -c 'cp /var/*local*repo*/*-keyring.gpg /usr/share/keyrings/ 2>/dev/null || true'")
     sh(["sudo", "apt-get", "update"])
     sh(["sudo", "apt-get", "install", "-y"] + sec["apt"])
     urls = [l for l in sec["pip"] if " @ " in l]
