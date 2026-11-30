@@ -55,6 +55,7 @@ src/perception/    detector, tracker, re-ID, enrollment
 src/estimation/    bounding box to range and bearing
 src/control/       velocity commands, station hold, flight state machine
 src/safety/        watchdog: speed limits, command and link checks, pilot takeover
+src/autopilot/     the link process: the only code that talks to the flight controller; runs the watchdog on every command
 src/flightlog/     flight recorder (frames, per-frame data, embeddings) and the after-session archive tool (named to avoid shadowing the standard-library logging module)
 sim/               ArduPilot SITL (software in the loop) setup and fake-target scripts
 scripts/           setup and flashing helpers

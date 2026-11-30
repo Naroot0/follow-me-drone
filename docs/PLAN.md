@@ -128,7 +128,7 @@ Task breakdown by stage. Every task is two hours or less of hands-on time. Waiti
 - [ ] Power chain bench test: Y splitter, XT60 pigtail, 24 V to 12 V converter and Wago joints taped and zip-tied; verify 12 V at the barrel jack with the multimeter before it meets the Jetson; full Jetson load, no brownout: 1 h
 - [ ] Jetson and camera mounted on standoffs, cables routed: 1.5 h
 - [ ] MAVLink link Jetson to flight controller over USB-C, heartbeat and attitude confirmed, serial parameters set: 1.5 h
-- [ ] Wire the watchdog to the autopilot link; simulation check that a 5 m/s command sent through the real sending path flies at 2.0 m/s, and that the aircraft stops within 0.5 s of the commands stopping (decision 47). Rerun this check after every change to the control or sending code before the next flight: 1 h
+- [x] Wire the watchdog to the autopilot link; simulation check that a 5 m/s command sent through the real sending path flies at 2.0 m/s, and that the aircraft stops within 0.5 s of the commands stopping (decision 47). Rerun this check after every change to the control or sending code before the next flight: 1 h (done 2026-11-30: src/autopilot/link.py runs the watchdog in its own process; sim/link_test.py passes 5 of 5 in SITL: follow, over-limit command, commands stopping, stick handover, mode switch, link process killed; the perception chain and the range and bearing estimate are joined to it in Stage 4)
 - [ ] Optical-flow sensor and rangefinder cabled to the Jetson, data forwarded to the flight controller, parameters set (decision 41): 1.5 h
 - [ ] Power mode, fan curve, thermal check under load: 0.5 h
 - [ ] Flow calibration flight and log review: 1.5 h (failure case: scale wrong, repeat once, add 1 h)

@@ -119,10 +119,12 @@ mavlink:
   type_mask_velocity: 0x0DC7        # ignore position, acceleration, yaw, yaw rate (decision 31)
   type_mask_velocity_yawrate: 0x05C7  # as above but yaw rate commanded (bit 11 clear); controller use
   frame: MAV_FRAME_BODY_OFFSET_NED
-  command_rate_hz: 10               # Guided times out below about 3 Hz
+  system_id: 255                    # the autopilot treats this sender as its ground station (MAV_GCS_SYSID); its heartbeat is what the landing on Jetson silence watches
+  rc_channels: {roll: 1, pitch: 2, throttle: 3, yaw: 4}   # which radio channel carries each stick; the aircraft's radio sends throttle, roll, pitch, yaw (1, 2, 3, 4 in that order), so set this to match RCMAP at the ArduPilot setup
+  command_rate_hz: 10               # rate of the control loop; the link re-sends the newest approved command at 20 Hz (src/autopilot/link.py)
   autopilot_params:
     WP_YAW_BEHAVIOR: 0              # never auto-yaw; the controller owns yaw
-    GUID_TIMEOUT: 0.5               # seconds the autopilot keeps flying the last Guided command; then it hovers (decision 47; default 3)
+    GUID_TIMEOUT: 0.5               # seconds the autopilot keeps flying the last Guided command; then it hovers (decision 47; default 3). Needs the link's 20 Hz re-send: at 10 Hz the simulated autopilot timed out between commands
     FS_GCS_ENABLE: 5                # land when the Jetson's heartbeat stops (decision 46)
     FS_GCS_TIMEOUT: 3               # seconds without a heartbeat before that landing
     LOIT_SPEED_MS: 2.0              # Loiter top speed, m/s; matches limits.max_speed_mps (decision 46)
